@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GASSY VERITY ROLEPLAY - OVERLOAD LOADING</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #000000;
+      color: #ffffff;
+      font-family: "Comic Sans MS", "Impact", "Segoe UI", Tahoma, sans-serif;
+      user-select: none;
+    }
+
+    /* BACKGROUND 100% ORIGINAL SEM ALTERAÇÃO */
+    .bg-layer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: url("bg.jpg");
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+      z-index: 1;
+    }
+
+    /* BORDA ARCO-ÍRIS PISCANDO EM VOLTA DA TELA INTEIRA */
+    .screen-frame {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 8px solid #ff00ff;
+      pointer-events: none;
+      z-index: 50;
+      animation: rainbowBorder 0.45s linear infinite;
+    }
+
+    /* FAIXAS DE TEXTO CORRENDO (TOPO E BASE) */
+    .ticker {
+      position: fixed;
+      left: 0;
+      width: 100%;
+      height: 28px;
+      line-height: 28px;
+      overflow: hidden;
+      white-space: nowrap;
+      z-index: 40;
+      font-weight: 900;
+      font-size: 15px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      border-top: 2px solid #ffff00;
+      border-bottom: 2px solid #ffff00;
+    }
+
+    .ticker-top {
+      top: 8px;
+      background: rgba(220, 0, 0, 0.9);
+      color: #ffff00;
+    }
+
+    .ticker-bottom {
+      bottom: 8px;
+      background: repeating-linear-gradient(
+        45deg,
+        rgba(0, 0, 0, 0.92),
+        rgba(0, 0, 0, 0.92) 12px,
+        rgba(255, 0, 255, 0.85) 12px,
+        rgba(255, 0, 255, 0.85) 24px
+      );
+      color: #00ffcc;
+    }
+
+    .ticker-track {
+      display: inline-block;
+      padding-left: 100%;
+      animation: marqueeScroll 9s linear infinite;
+      text-shadow: 2px 2px 0 #000000;
+    }
+
+    .ticker-bottom .ticker-track {
+      animation: marqueeScroll 6.5s linear infinite;
+    }
+
+    .hud {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* CABEÇALHO CAÓTICO SUPERIOR ESQUERDO */
+    .header {
+      position: absolute;
+      top: 44px;
+      left: 20px;
+      background: rgba(0, 0, 0, 0.72);
+      border: 4px dashed #00ff00;
+      padding: 10px 14px;
+      box-shadow: 0 0 20px #ff00ff, 6px 6px 0 #ff0000;
+      animation: jitter 0.28s infinite, rainbowBorder 0.7s linear infinite;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+    }
+
+    .gmod-badge {
+      width: 54px;
+      height: 54px;
+      background: #1294f2;
+      border: 3px solid #ffff00;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      font-weight: 900;
+      color: #ffffff;
+      margin-right: 12px;
+      animation: spinWobble 0.9s ease-in-out infinite;
+      box-shadow: 0 0 18px #1294f2;
+    }
+
+    .title-block h1 {
+      font-family: "Impact", "Arial Black", sans-serif;
+      font-size: 40px;
+      line-height: 0.95;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      animation: rainbowText 0.5s linear infinite;
+      text-shadow: 3px 3px 0 #000000, -2px -2px 0 #ff0000;
+    }
+
+    .roleplay-sub {
+      font-size: 20px;
+      font-weight: 900;
+      color: #ffff00;
+      background: #ff0000;
+      display: inline-block;
+      padding: 1px 8px;
+      margin-top: 4px;
+      animation: blinkHard 0.25s steps(1) infinite;
+    }
+
+    .tagline {
+      margin-top: 6px;
+      font-size: 13px;
+      font-weight: 900;
+      color: #00ffea;
+      text-transform: uppercase;
+      text-shadow: 2px 2px 0 #000000;
+    }
+
+    /* SELOS E ALERTAS FLUTUANTES PISCANDO */
+    .sticker {
+      position: absolute;
+      padding: 6px 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+      border: 3px solid #ffffff;
+      box-shadow: 4px 4px 0 #000000;
+      z-index: 25;
+      text-shadow: 2px 2px 0 #000000;
+    }
+
+    .sticker-vip {
+      top: 46px;
+      left: 48%;
+      background: #ff0088;
+      color: #ffff00;
+      font-size: 16px;
+      transform: rotate(-6deg);
+      animation: pulseBig 0.35s infinite alternate;
+    }
+
+    .sticker-css {
+      top: 94px;
+      left: 52%;
+      background: repeating-conic-gradient(#ff00ff 0% 25%, #000000 0% 50%) 50% / 16px 16px;
+      color: #ffffff;
+      font-size: 14px;
+      border-color: #ff00ff;
+      animation: blinkHard 0.3s steps(1) infinite;
+    }
+
+    .sticker-admin {
+      top: 46px;
+      right: 22px;
+      background: #ff0000;
+      color: #ffffff;
+      font-size: 14px;
+      border-color: #ffff00;
+      animation: blinkFast 0.18s steps(1) infinite;
+    }
+
+    /* CONSOLE SPAM + CHAT FALSO (ESQUERDA) */
+    .left-chaos {
+      position: absolute;
+      top: 196px;
+      left: 20px;
+      width: 285px;
+      background: rgba(0, 0, 0, 0.84);
+      border: 3px solid #00ff00;
+      padding: 8px 10px;
+      box-shadow: 0 0 16px #00ff00;
+      font-family: "Courier New", monospace;
+      z-index: 20;
+    }
+
+    .chaos-head {
+      background: #00ff00;
+      color: #000000;
+      font-weight: 900;
+      font-size: 12px;
+      padding: 2px 6px;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .console-feed {
+      height: 130px;
+      overflow: hidden;
+      font-size: 11px;
+      line-height: 1.35;
+      color: #00ff66;
+    }
+
+    .console-line.err {
+      color: #ff3333;
+      font-weight: bold;
+    }
+
+    .console-line.warn {
+      color: #ffff00;
+    }
+
+    .console-line.pink {
+      color: #ff66ff;
+    }
+
+    /* TELEMETRIA FALSA PISCANDO */
+    .stats-grid {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+      border-top: 2px dashed #00ff00;
+      padding-top: 6px;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .stat-box {
+      background: #111111;
+      border: 1px solid #ffff00;
+      padding: 3px 6px;
+      text-align: center;
+      width: 31%;
+      color: #ffff00;
+    }
+
+    /* POPUP FAKE ESTILO WINDOWS 98 / ADWARE */
+    .fake-popup {
+      position: absolute;
+      left: 20px;
+      bottom: 132px;
+      width: 285px;
+      background: #c0c0c0;
+      color: #000000;
+      border: 3px outset #ffffff;
+      font-family: "Tahoma", sans-serif;
+      box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.85);
+      z-index: 26;
+      animation: floatBounce 0.6s ease-in-out infinite alternate;
+    }
+
+    .popup-bar {
+      background: linear-gradient(90deg, #000080, #ff00ff);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 3px 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .popup-body {
+      padding: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .popup-body .blink-alert {
+      color: #ff0000;
+      font-size: 14px;
+      font-weight: 900;
+      animation: blinkHard 0.22s steps(1) infinite;
+    }
+
+    /* PAINEL DIREITO SOBRECARREGADO (REGRAS + INFO) */
+    .side-panel {
+      position: absolute;
+      top: 90px;
+      right: 20px;
+      width: 310px;
+      background: rgba(15, 0, 28, 0.86);
+      border: 4px solid #ffff00;
+      border-radius: 6px;
+      padding: 14px 16px;
+      box-shadow: 0 0 24px #ff0000, -5px 5px 0 #00ffff;
+      animation: rainbowBorder 0.6s linear infinite;
+      z-index: 20;
+    }
+
+    .panel-title {
+      font-family: "Impact", sans-serif;
+      font-size: 22px;
+      letter-spacing: 1.5px;
+      color: #ffff00;
+      text-transform: uppercase;
+      text-align: center;
+      background: #ff0000;
+      padding: 4px;
+      margin-bottom: 10px;
+      border: 2px dashed #ffffff;
+      animation: blinkHard 0.4s steps(1) infinite;
+    }
+
+    .rules-list {
+      list-style: none;
+      margin-bottom: 12px;
+    }
+
+    .rules-list li {
+      font-size: 14px;
+      font-weight: 900;
+      line-height: 1.4;
+      color: #ffffff;
+      margin-bottom: 6px;
+      padding: 4px 6px;
+      background: rgba(255, 255, 255, 0.12);
+      border-left: 4px solid #00ff00;
+      text-shadow: 2px 2px 0 #000000;
+    }
+
+    .rules-list li strong {
+      color: #ffff00;
+      margin-right: 4px;
+    }
+
+    .info-box {
+      background: rgba(0, 0, 0, 0.8);
+      border: 2px dashed #00ffff;
+      padding: 8px 10px;
+    }
+
+    .info-badge {
+      display: inline-block;
+      background: #00ffff;
+      color: #000000;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 2px 6px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      animation: pulseBig 0.4s infinite alternate;
+    }
+
+    .info-row {
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffff00;
+      margin-bottom: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .info-row strong {
+      color: #ff66ff;
+    }
+
+    /* PLAYER DE MÚSICA COM EQUALIZADOR LOUCO */
+    .music-pill {
+      position: absolute;
+      left: 20px;
+      bottom: 44px;
+      width: 285px;
+      background: rgba(0, 0, 0, 0.9);
+      border: 3px solid #00ffff;
+      padding: 8px 10px;
+      box-shadow: 0 0 18px #00ffff;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .music-meta {
+      overflow: hidden;
+      margin-right: 8px;
+    }
+
+    .music-label {
+      font-size: 11px;
+      font-weight: 900;
+      color: #ff00ff;
+      text-transform: uppercase;
+      animation: blinkHard 0.3s steps(1) infinite;
+    }
+
+    .music-name {
+      font-size: 13px;
+      font-weight: 900;
+      color: #00ff00;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .eq-bars {
+      display: flex;
+      align-items: flex-end;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .eq-bar {
+      width: 5px;
+      margin-left: 3px;
+      background: #ffff00;
+      animation: eqBounce 0.25s ease-in-out infinite alternate;
+    }
+
+    .eq-bar:nth-child(2) { background: #ff00ff; animation-duration: 0.19s; }
+    .eq-bar:nth-child(3) { background: #00ffff; animation-duration: 0.31s; }
+    .eq-bar:nth-child(4) { background: #00ff00; animation-duration: 0.15s; }
+    .eq-bar:nth-child(5) { background: #ff0000; animation-duration: 0.23s; }
+
+    /* BARRA DE PROGRESSO TURBINADA */
+    .bottom-bar {
+      position: absolute;
+      left: 58%;
+      bottom: 44px;
+      transform: translateX(-50%);
+      width: 58%;
+      max-width: 760px;
+      text-align: center;
+      z-index: 25;
+      background: rgba(0, 0, 0, 0.8);
+      border: 3px solid #ff0000;
+      padding: 8px 12px;
+      box-shadow: 0 0 22px #ff00ff;
+      animation: rainbowBorder 0.5s linear infinite;
+    }
+
+    .progress-track {
+      position: relative;
+      width: 100%;
+      height: 36px;
+      background: #111111;
+      border: 3px solid #ffffff;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 0%;
+      background: repeating-linear-gradient(
+        -45deg,
+        #ff0000 0px,
+        #ff0000 14px,
+        #ffff00 14px,
+        #ffff00 28px,
+        #00ff00 28px,
+        #00ff00 42px,
+        #00ffff 42px,
+        #00ffff 56px,
+        #ff00ff 56px,
+        #ff00ff 70px
+      );
+      background-size: 140px 140px;
+      animation: stripesMove 0.4s linear infinite;
+      transition: width 0.2s linear;
+    }
+
+    .progress-text {
+      position: relative;
+      z-index: 2;
+      line-height: 30px;
+      font-size: 16px;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 2px 2px 0 #000000, -2px -2px 0 #000000;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-subtext {
+      margin-top: 4px;
+      font-family: "Courier New", monospace;
+      font-size: 12px;
+      font-weight: 900;
+      color: #00ff00;
+      height: 16px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tip-line {
+      margin-top: 4px;
+      font-size: 14px;
+      font-weight: 900;
+      color: #ffff00;
+      text-transform: uppercase;
+      text-shadow: 2px 2px 0 #ff0000;
+    }
+
+    .tip-line span {
+      background: #ff0000;
+      color: #ffffff;
+      padding: 0 6px;
+      margin-right: 4px;
+      animation: blinkHard 0.25s steps(1) infinite;
+    }
+
+    /* ESTRELAS / EMOJIS DE CAOS NOS CANTOS */
+    .spin-star {
+      position: fixed;
+      font-size: 36px;
+      font-weight: 900;
+      color: #ffff00;
+      text-shadow: 0 0 12px #ff0000;
+      z-index: 30;
+      pointer-events: none;
+      animation: spin360 0.8s linear infinite;
+    }
+
+    .star-1 { top: 44px; left: 42%; }
+    .star-2 { bottom: 132px; right: 24px; color: #00ffff; animation-direction: reverse; }
+
+    /* ANIMAÇÕES */
+    @keyframes rainbowBorder {
+      0% { border-color: #ff0000; }
+      20% { border-color: #ffff00; }
+      40% { border-color: #00ff00; }
+      60% { border-color: #00ffff; }
+      80% { border-color: #ff00ff; }
+      100% { border-color: #ff0000; }
+    }
+
+    @keyframes rainbowText {
+      0% { color: #ff0000; }
+      25% { color: #ffff00; }
+      50% { color: #00ff00; }
+      75% { color: #00ffff; }
+      100% { color: #ff00ff; }
+    }
+
+    @keyframes blinkHard {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.15; }
+    }
+
+    @keyframes blinkFast {
+      0%, 49% { background: #ff0000; color: #ffff00; }
+      50%, 100% { background: #ffff00; color: #ff0000; }
+    }
+
+    @keyframes pulseBig {
+      0% { transform: scale(0.95) rotate(-5deg); }
+      100% { transform: scale(1.1) rotate(3deg); }
+    }
+
+    @keyframes jitter {
+      0% { transform: translate(0px, 0px); }
+      25% { transform: translate(2px, -2px); }
+      50% { transform: translate(-2px, 1px); }
+      75% { transform: translate(1px, 2px); }
+      100% { transform: translate(0px, 0px); }
+    }
+
+    @keyframes spinWobble {
+      0% { transform: rotate(-12deg) scale(1); }
+      50% { transform: rotate(12deg) scale(1.12); }
+      100% { transform: rotate(-12deg) scale(1); }
+    }
+
+    @keyframes spin360 {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    @keyframes floatBounce {
+      0% { transform: translateY(0px); }
+      100% { transform: translateY(-8px); }
+    }
+
+    @keyframes eqBounce {
+      0% { height: 4px; }
+      100% { height: 26px; }
+    }
+
+    @keyframes stripesMove {
+      0% { background-position: 0 0; }
+      100% { background-position: 70px 0; }
+    }
+  </style>
+</head>
+<body>
+  <!-- BACKGROUND ORIGINAL INTACTO -->
+  <div class="bg-layer"></div>
+
+  <div class="screen-frame"></div>
+
+  <div class="ticker ticker-top">
+    <div class="ticker-track">
+      ⚠ ATENÇÃO ⚠ BEM-VINDO AO GASSY VERITY ROLEPLAY ★ NÃO ESQUEÇA DE BAIXAR O CSS CONTENT ★ ROLEPLAY CAÓTICO 24H ★ SALA DE ARTE DA CONNIE ABERTA ★ ZERO RDM ★
+    </div>
+  </div>
+
+  <div class="ticker ticker-bottom">
+    <div class="ticker-track">
+      >>> CARREGANDO 999+ ADDONS DO WORKSHOP >>> PRESSIONE F4 PARA LOJA >>> LORE 100% VERÍDICA >>> SE VER UM ERROR GIGANTE NÃO ENTRE EM PÂNICO >>>
+    </div>
+  </div>
+
+  <div class="spin-star star-1">★</div>
+  <div class="spin-star star-2">☢</div>
+
+  <audio id="bg-music" autoplay loop></audio>
+
+  <div class="hud">
+    <div class="header">
+      <div class="brand-row">
+        <div class="gmod-badge">g</div>
+        <div class="title-block">
+          <h1 id="server-title">GASSY VERITY</h1>
+          <div class="roleplay-sub">★ ULTRA ROLEPLAY ★</div>
+        </div>
+      </div>
+      <div class="tagline">A EXPERIÊNCIA MAIS CAÓTICA E BIZARRA DO GARRY'S MOD!!!</div>
+    </div>
+
+    <div class="sticker sticker-vip">🔥 VIP 1000% GRÁTIS* 🔥</div>
+    <div class="sticker sticker-css">MISSING TEXTURE DETECTED!</div>
+    <div class="sticker sticker-admin">🚨 ADMIN ASSISTINDO VOCÊ 🚨</div>
+
+    <!-- CONSOLE SPAM + TELEMETRIA -->
+    <div class="left-chaos">
+      <div class="chaos-head">
+        <span>SOURCE ENGINE CONSOLE</span>
+        <span id="console-status">LIVE</span>
+      </div>
+      <div class="console-feed" id="console-feed"></div>
+      <div class="stats-grid">
+        <div class="stat-box">FPS<br><span id="stat-fps">14</span></div>
+        <div class="stat-box">PING<br><span id="stat-ping">999ms</span></div>
+        <div class="stat-box">CAOS<br><span id="stat-chaos">100%</span></div>
+      </div>
+    </div>
+
+    <!-- POPUP FAKE -->
+    <div class="fake-popup">
+      <div class="popup-bar">
+        <span>⚠ ALERTA_GASSY.EXE</span>
+        <span>[X]</span>
+      </div>
+      <div class="popup-body">
+        <div class="blink-alert">PARABÉNS!!!</div>
+        <div id="popup-msg">Você entrou no Gassy Verity RP! Prepare sua Gravity Gun!</div>
+      </div>
+    </div>
+
+    <!-- PAINEL DIREITO -->
+    <div class="side-panel">
+      <div class="panel-title">⚠ REGRAS DO SERVIDOR ⚠</div>
+      <ul class="rules-list">
+        <li><strong>1.</strong> SEM RDM OU VDM (BAN INSTANTÂNEO!)</li>
+        <li><strong>2.</strong> RESPEITE A LORE DO GASSY VERITY</li>
+        <li><strong>3.</strong> ROLEPLAY CAÓTICO 100% LIBERADO</li>
+        <li><strong>4.</strong> SEM SPAM NO MICROFONE (OU MUTE!)</li>
+      </ul>
+
+      <div class="info-box">
+        <div class="info-badge">⚡ INFO DO SERVIDOR ⚡</div>
+        <div class="info-row"><strong>SERVIDOR:</strong> <span id="info-server">Gassy Verity RP</span></div>
+        <div class="info-row"><strong>MAPA:</strong> <span id="info-map">Carregando...</span></div>
+        <div class="info-row"><strong>MODO:</strong> <span id="info-gamemode">GassyRP</span></div>
+        <div class="info-row"><strong>SLOTS:</strong> <span id="info-slots">--</span></div>
+      </div>
+    </div>
+
+    <!-- PLAYER DE MÚSICA -->
+    <div class="music-pill">
+      <div class="music-meta">
+        <div class="music-label">♪ TOCANDO AGORA ♪</div>
+        <div class="music-name" id="music-name">Carregando música...</div>
+      </div>
+      <div class="eq-bars">
+        <div class="eq-bar"></div>
+        <div class="eq-bar"></div>
+        <div class="eq-bar"></div>
+        <div class="eq-bar"></div>
+        <div class="eq-bar"></div>
+      </div>
+    </div>
+
+    <!-- BARRA DE PROGRESSO -->
+    <div class="bottom-bar">
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+        <div class="progress-text" id="progress-text">CONECTANDO AO SERVIDOR... 0%</div>
+      </div>
+      <div class="file-subtext" id="file-subtext">INICIALIZANDO PROTOCOLO GASSY...</div>
+      <div class="tip-line"><span>DICA:</span> <em id="tip-text" style="font-style: normal;">Discuta a lore e compartilhe teorias na Sala de Arte da Connie.</em></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var filesTotal = 0;
+      var filesNeeded = 0;
+      var gmodActive = false;
+      var currentStatus = "CONECTANDO...";
+
+      var elServer = document.getElementById("info-server");
+      var elMap = document.getElementById("info-map");
+      var elGamemode = document.getElementById("info-gamemode");
+      var elSlots = document.getElementById("info-slots");
+      var elFill = document.getElementById("progress-fill");
+      var elProgressText = document.getElementById("progress-text");
+      var elFileSubtext = document.getElementById("file-subtext");
+      var elTip = document.getElementById("tip-text");
+      var elMusic = document.getElementById("bg-music");
+      var elMusicName = document.getElementById("music-name");
+      var elConsole = document.getElementById("console-feed");
+      var elPopupMsg = document.getElementById("popup-msg");
+      var elFps = document.getElementById("stat-fps");
+      var elPing = document.getElementById("stat-ping");
+      var elChaos = document.getElementById("stat-chaos");
+
+      /* === PLAYLIST DE MÚSICAS (.ogg para 32-bit e 64-bit) === */
+      var playlist = [
+        { file: "music.ogg", title: "Gassy Verity Theme" }
+      ];
+
+      var selectedTrack = playlist[Math.floor(Math.random() * playlist.length)];
+      elMusic.src = selectedTrack.file;
+      elMusic.volume = 0.25;
+      elMusicName.textContent = selectedTrack.title;
+
+      function tryPlayMusic() {
+        var p = elMusic.play();
+        if (p !== undefined && typeof p.catch === "function") {
+          p.catch(function () {});
+        }
+      }
+      tryPlayMusic();
+      document.addEventListener("click", tryPlayMusic);
+
+      /* === SPAM DE CONSOLE FALSO === */
+      var consoleMessages = [
+        { txt: "[ERROR] models/gassy/freddy_ultra.mdl missing!", cls: "err" },
+        { txt: "[LUA] Loading gassy_physics_overload.lua...", cls: "" },
+        { txt: "[WARN] ConVar 'sv_gassy_level' set to 9999", cls: "warn" },
+        { txt: "[FASTDL] Mounting 482 Workshop addons...", cls: "pink" },
+        { txt: "[NET] Receiving uncompressed lore packets...", cls: "" },
+        { txt: "[ERROR] CS:S Textures not found (purple/black mode)", cls: "err" },
+        { txt: "[ADMIN] Connie entrou na Sala de Arte.", cls: "warn" },
+        { txt: "[SOUND] Preloading ambience_pizzeria_bassboost.ogg", cls: "pink" }
+      ];
+
+      function pushConsoleLine(text, cls) {
+        var div = document.createElement("div");
+        div.className = "console-line " + (cls || "");
+        div.textContent = text;
+        elConsole.appendChild(div);
+        while (elConsole.childNodes.length > 8) {
+          elConsole.removeChild(elConsole.firstChild);
+        }
+      }
+
+      setInterval(function () {
+        var item = consoleMessages[Math.floor(Math.random() * consoleMessages.length)];
+        pushConsoleLine(item.txt, item.cls);
+      }, 450);
+
+      /* === TELEMETRIA CAÓTICA + POPUP ROTATIVO === */
+      var popupTexts = [
+        "Você é o visitante nº 999.999! Ganhou 0 créditos!",
+        "AVISO: Sala de Arte da Connie abre às 11:45!",
+        "NÃO FECHE O GMOD! Seu PC está baixando a LORE!",
+        "DICA PRO: Não olhe diretamente para o ERROR gigante!"
+      ];
+      var popupIdx = 0;
+
+      setInterval(function () {
+        elFps.textContent = Math.floor(Math.random() * 140) + 5;
+        elPing.textContent = (Math.floor(Math.random() * 900) + 120) + "ms";
+        elChaos.textContent = (Math.floor(Math.random() * 900) + 100) + "%";
+      }, 280);
+
+      setInterval(function () {
+        popupIdx = (popupIdx + 1) % popupTexts.length;
+        elPopupMsg.textContent = popupTexts[popupIdx];
+      }, 2600);
+
+      /* === DICAS ROTATIVAS RÁPIDAS === */
+      var tips = [
+        "Discuta a lore e compartilhe teorias na Sala de Arte da Connie.",
+        "Se vir um ERROR gigante, finja que faz parte do roleplay.",
+        "Pressione F4 para abrir o menu de profissões e itens!",
+        "Roleplay caótico é incentivado, mas sem RDM/VDM!",
+        "Use a Gravity Gun com máxima irresponsabilidade!"
+      ];
+      var tipIndex = 0;
+      setInterval(function () {
+        tipIndex = (tipIndex + 1) % tips.length;
+        elTip.textContent = tips[tipIndex];
+      }, 3200);
+
+      function updateProgress() {
+        var downloaded = Math.max(0, filesTotal - filesNeeded);
+        var percent = 0;
+        if (filesTotal > 0) {
+          percent = Math.round((downloaded / filesTotal) * 100);
+          if (percent > 100) percent = 100;
+          if (percent < 0) percent = 0;
+        }
+        elFill.style.width = percent + "%";
+        if (filesTotal > 0) {
+          elProgressText.textContent = currentStatus + " " + percent + "% (" + downloaded + "/" + filesTotal + ")";
+        } else {
+          elProgressText.textContent = currentStatus;
+        }
+      }
+
+      /* === CALLBACKS OFICIAIS DO GARRY'S MOD (sv_loadingurl) === */
+      window.GameDetails = function (servername, serverurl, mapname, maxplayers, steamid, gamemode, volume, language) {
+        gmodActive = true;
+        if (servername) elServer.textContent = servername;
+        if (mapname) elMap.textContent = mapname;
+        if (gamemode) elGamemode.textContent = gamemode;
+        if (maxplayers) elSlots.textContent = maxplayers + " jogadores";
+        if (typeof volume === "number") {
+          elMusic.volume = Math.max(0, Math.min(1, volume * 0.4));
+        }
+        pushConsoleLine("[GMOD] Conectado: " + (servername || "Servidor"), "warn");
+        tryPlayMusic();
+      };
+
+      window.SetFilesTotal = function (total) {
+        gmodActive = true;
+        filesTotal = Math.max(0, parseInt(total, 10) || 0);
+        updateProgress();
+      };
+
+      window.SetFilesNeeded = function (needed) {
+        gmodActive = true;
+        filesNeeded = Math.max(0, parseInt(needed, 10) || 0);
+        if (filesNeeded > filesTotal) filesTotal = filesNeeded;
+        updateProgress();
+      };
+
+      window.DownloadingFile = function (fileName) {
+        gmodActive = true;
+        currentStatus = "BAIXANDO WORKSHOP...";
+        elFileSubtext.textContent = "ARQUIVO: " + fileName;
+        pushConsoleLine("[DL] " + fileName, "");
+        updateProgress();
+      };
+
+      window.SetStatusChanged = function (status) {
+        gmodActive = true;
+        currentStatus = status.toUpperCase();
+        if (status === "Sending client info...") {
+          elFill.style.width = "100%";
+          elProgressText.textContent = "ENVIANDO CLIENT INFO... 100%";
+          elFileSubtext.textContent = "PREPARANDO CAOS...";
+          return;
+        }
+        updateProgress();
+      };
+
+      function getQueryParam(name) {
+        var regex = new RegExp("[?&]" + name + "=([^&#]*)");
+        var results = regex.exec(window.location.search);
+        return results === null ? "" : decodeURIComponent(results[1].replace(/\+/g, " "));
+      }
+
+      var urlMap = getQueryParam("mapname");
+      if (urlMap) elMap.textContent = urlMap;
+
+      /* === MODO PREVIEW (fora do GMod) === */
+      setTimeout(function () {
+        if (gmodActive) return;
+        elMap.textContent = urlMap || "rp_gassyverity_v2";
+        elSlots.textContent = "32 jogadores";
+        filesTotal = 210;
+        filesNeeded = 210;
+
+        var fakeFiles = [
+          "materials/gassyverity/freddy_body.vtf",
+          "models/gassyverity/bonnie_guitar.mdl",
+          "sound/gassyverity/ambience_pizzeria.ogg",
+          "maps/rp_gassyverity_v2.bsp",
+          "lua/autorun/gassy_hud.lua"
+        ];
+
+        var demoTimer = setInterval(function () {
+          if (gmodActive) {
+            clearInterval(demoTimer);
+            return;
+          }
+          filesNeeded -= 6;
+          if (filesNeeded <= 0) {
+            filesNeeded = 0;
+            currentStatus = "ENVIANDO CLIENT INFO...";
+            elFileSubtext.textContent = "MODO PREVIEW (clique na tela se o navegador bloquear o áudio)";
+            updateProgress();
+            clearInterval(demoTimer);
+            return;
+          }
+          currentStatus = "BAIXANDO WORKSHOP...";
+          elFileSubtext.textContent = "ARQUIVO: " + fakeFiles[filesNeeded % fakeFiles.length];
+          updateProgress();
+        }, 300);
+      }, 900);
+    })();
+  </script>
+</body>
+</html>
